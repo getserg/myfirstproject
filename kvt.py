@@ -1,0 +1,256 @@
+from tkinter import *
+from tkinter import ttk
+import tkinter as tk
+import pymysql
+
+
+def cursor_db():
+    connection = pymysql.connect(
+        host='127.0.0.1',
+        user='root',
+        password='',
+        database='проект н',
+        charset='utf8mb4'
+    )
+    return connection
+
+
+connection = cursor_db()
+
+root = Tk()
+root.configure(bg='skyblue')
+#главная
+columns = ("адрес", "колкомнат", "площадь", "цена", "Фамилия", "Имя", "Отчество", "Номер", "start", "end")
+t = ttk.Treeview(columns=columns, show="headings")
+t.pack(side=RIGHT,anchor=tk.N,pady=10)
+t.heading("адрес", text="Адресс")
+t.heading("колкомнат", text="Кол.комнат")
+t.heading("площадь", text="Плоощадь м2")
+t.heading("цена", text="Сумма в меясяц")
+t.heading("Фамилия", text="Фамилия")
+t.heading("Имя", text="Имя")
+t.heading("Отчество", text="Отчество")
+t.heading("Номер", text="Номер")
+t.heading("start", text="Начало сдачи")
+t.heading("end", text="Конец сдачи")
+
+t.column('адрес',width=800)
+t.column('колкомнат',width=100)
+t.column('площадь',width=100)
+t.column('цена',width=100)
+t.column('Фамилия',width=100)
+t.column('Имя',width=100)
+t.column('Отчество',width=100)
+t.column('Номер',width=100)
+t.column('start',width=100)
+t.column('end',width=100)
+
+#mystyle
+style = ttk.Style()
+style.theme_use("clam")
+
+style.configure("Treeview",
+                background="skyblue",      # Цвет фона ячеек
+                foreground="black",      # Цвет текста
+                rowheight=28,            # Высота строки
+                fieldbackground="skyblue",
+                bordercolor="black",
+                borderwidth=2) # Цвет фона под ячейками
+
+
+style.configure("Treeview.Heading",
+                background="skyblue",    # Синий заголовок
+                foreground="black",      # Белый текст
+                font=("Arial", 11, "bold"),
+                bordercolor = "black",
+                borderwidth = 2)
+
+
+
+#мелоч
+#сумма
+columns1=('доход')
+t_sum=ttk.Treeview(columns=columns1,show="headings")
+t_sum.place(x=199,y=407)
+t_sum.heading('доход',text='Доход за месяц')
+
+#средняя цены
+columns2=('сред')
+t_sr=ttk.Treeview(columns=columns2,show="headings")
+t_sr.place(x=400,y=407)
+t_sr.heading('сред',text='Средняя цена сдачи')
+
+#максимальная цена
+columns3=('адрес','м')
+t_max=ttk.Treeview(columns=columns3,show="headings")
+t_max.place(x=600,y=407)
+t_max.heading('м',text='Максимальная цена сдачи')
+t_max.heading('адрес',text='Адрес')
+
+#минимальная цена
+columns4=('адрес','мин')
+t_min=ttk.Treeview(columns=columns4,show="headings")
+t_min.place(x=1000,y=407)
+t_min.heading('мин',text='Минимальная цена сдачи')
+t_min.heading('адрес',text='Адрес')
+
+
+#мелоч^^^^^
+
+
+#удобства\запреты
+lb=tk.Listbox(width=130,bg='skyblue')
+lb.place(x=199,y=233)
+lb1=tk.Listbox(width=130,bg='skyblue')
+lb1.place(x=1000,y=233)
+
+#перемещение
+drag_data = {"x": 0, "y": 0}
+def start_drag(event):
+    event.widget.drag_x = event.x
+    event.widget.drag_y = event.y
+
+
+def do_drag(event):
+    widget = event.widget
+
+    x = widget.winfo_x() + event.x - widget.drag_x
+    y = widget.winfo_y() + event.y - widget.drag_y
+
+    widget.place(x=x, y=y)
+
+t_sum.bind("<Button-3>", start_drag)
+t_sum.bind("<B3-Motion>", do_drag)
+
+t_sr.bind("<Button-3>", start_drag)
+t_sr.bind("<B3-Motion>", do_drag)
+
+t_sr.bind("<Button-3>", start_drag)
+t_sr.bind("<B3-Motion>", do_drag)
+
+t_max.bind("<Button-3>", start_drag)
+t_max.bind("<B3-Motion>", do_drag)
+
+t_min.bind("<Button-3>", start_drag)
+t_min.bind("<B3-Motion>", do_drag)
+#перемещение^^^^
+
+#frame
+frame1 = Frame(root, bg="white",width=200,height=1000,relief=SOLID,borderwidth=1)
+frame1.pack(fill=BOTH,pady=10)
+l=tk.Label(frame1,text='Добавить адрес',width=30)
+l.place(x=0,y=0)
+
+#бардюр
+canvas = Canvas(bg="white", width=2000, height=15)
+canvas.place(x=215,y=395)
+#бардюр^^^^^^
+
+
+for i in t.get_children():
+    t.delete(i)
+
+with connection.cursor() as cursor:
+    cursor.execute("""select adres.id,адрес,колкомнат,площадь,цена,arenda.фамилия,arenda.Имя,arenda.Отчество,arenda.Номер,svazad.start,svazad.end 
+from adres
+join svazad on adres.id=svazad.Adres_id
+join arenda on arenda.id=svazad.Arenda_id""")
+
+
+    for element in cursor.fetchall():
+        t.insert('', END, iid=str(element[0]), values=element[1:])
+
+def meloch():
+    for i in t_sum.get_children():
+        t_sum.delete(i)
+
+    with connection.cursor() as cursor:
+        cursor.execute("""
+        select sum(цена) as доход from adres
+        """)
+
+        for element in cursor.fetchall():
+            t_sum.insert('', END, iid=str(element[0]), values=element)
+
+    with connection.cursor() as cursor:
+        cursor.execute("""
+        select avg(цена) as сред from adres
+        """)
+
+        for element in cursor.fetchall():
+            t_sr.insert('', END, iid=str(element[0]), values=element)
+
+    with connection.cursor() as cursor:
+        cursor.execute("""
+        select адрес,max(цена) as м from adres where цена=(select max(цена) from adres)
+        """)
+
+        for element in cursor.fetchall():
+            t_max.insert('', END, iid=str(element[0]), values=element)
+
+    with connection.cursor() as cursor:
+        cursor.execute("""
+        select адрес,min(цена) as мин from adres where цена= (select min(цена) from adres)
+        """)
+
+        for element in cursor.fetchall():
+            t_min.insert('', END, iid=str(element[0]), values=element)
+meloch()
+
+def on_select(event):
+    lb.delete(0, END)
+    lb1.delete(0, END)
+    selected = t.selection()
+    if not selected:
+        return
+
+    adres_id = selected[0]  # Теперь это ID адреса
+
+    with connection.cursor() as cursor:
+        cursor.execute("""
+            select udob.удобство from udob
+            join svazu on udob.id=svazu.Udob_id
+            WHERE svazu.Adres_id = %s
+            """, (adres_id,))
+
+        for row in cursor.fetchall():
+            lb.insert(END, f"удобство: {row[0]}")
+
+    with connection.cursor() as cursor:
+        cursor.execute("""
+            select zapret.запрет from zapret
+            join svazz on zapret.id=svazz.Zapret_id
+            WHERE svazz.Adres_id = %s
+            """, (adres_id,))
+
+        for row in cursor.fetchall():
+            lb1.insert(END, f"запрет:{row[0]}")
+
+
+
+
+
+t.bind("<<TreeviewSelect>>", on_select)
+
+def on_closing():
+    try:
+        connection.close()
+    except:
+        pass
+    root.destroy()
+
+root.protocol("WM_DELETE_WINDOW", on_closing)
+
+
+
+
+
+
+
+
+
+
+
+
+
+root.mainloop()
