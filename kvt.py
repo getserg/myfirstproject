@@ -55,15 +55,15 @@ style.configure("Treeview",
                 rowheight=28,            # Высота строки
                 fieldbackground="skyblue",
                 bordercolor="black",
-                borderwidth=2) # Цвет фона под ячейками
+                borderwidth=6) # Цвет фона под ячейками
 
 
 style.configure("Treeview.Heading",
-                background="skyblue",    # Синий заголовок
+                background="white",    # Синий заголовок
                 foreground="black",      # Белый текст
-                font=("Arial", 11, "bold"),
+                font=("Arial", 10, "bold"),
                 bordercolor = "black",
-                borderwidth = 2)
+                borderwidth = 1)
 
 
 
@@ -136,15 +136,26 @@ t_min.bind("<B3-Motion>", do_drag)
 #перемещение^^^^
 
 #frame
-frame1 = Frame(root, bg="white",width=200,height=1000,relief=SOLID,borderwidth=1)
+frame1 = Frame(root, bg="skyblue",width=200,height=1000,relief=SOLID,borderwidth=1)
 frame1.pack(fill=BOTH,pady=10)
-l=tk.Label(frame1,text='Добавить адрес',width=30)
+l=tk.Label(frame1,text='Добавить адрес',width=30,background='white')
 l.place(x=0,y=0)
 
-#бардюр
-canvas = Canvas(bg="white", width=2000, height=15)
-canvas.place(x=215,y=395)
-#бардюр^^^^^^
+#смешные рисунки
+c=tk.Canvas(root,width=1800,height=100,background='skyblue')
+c.place(x=216,y=900)
+c.create_rectangle(0, 90, 2000, 180,fill='#532608')
+c.create_rectangle(0, 80, 2000, 90,fill='#2BDB38')
+c.create_rectangle(90, 85, 95, 60,fill='#532608')
+c.create_oval(80,65,105,30, fill="#2BDB38", )
+
+c.create_rectangle(130, 85, 135, 60,fill='#532608')
+c.create_oval(120,65,145,30, fill="#2BDB38", )
+
+c.create_rectangle(300, 85, 305, 60,fill='#532608')
+c.create_oval(290,65,315,30, fill="#2BDB38", )
+
+
 
 
 for i in t.get_children():
