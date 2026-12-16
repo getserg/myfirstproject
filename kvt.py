@@ -71,7 +71,7 @@ style.configure("Treeview.Heading",
 #сумма
 columns1=('доход')
 t_sum=ttk.Treeview(columns=columns1,show="headings")
-t_sum.place(x=199,y=407)
+t_sum.place(x=203,y=407)
 t_sum.heading('доход',text='Доход за месяц')
 
 #средняя цены
@@ -100,9 +100,9 @@ t_min.heading('адрес',text='Адрес')
 
 #удобства\запреты
 lb=tk.Listbox(width=130,bg='skyblue')
-lb.place(x=199,y=233)
+lb.place(x=215,y=233)
 lb1=tk.Listbox(width=130,bg='skyblue')
-lb1.place(x=1000,y=233)
+lb1.place(x=1080,y=233)
 
 #перемещение
 drag_data = {"x": 0, "y": 0}
@@ -142,10 +142,11 @@ l=tk.Label(frame1,text='Добавить адрес',width=30,background='white'
 l.place(x=0,y=0)
 
 #смешные рисунки
-c=tk.Canvas(root,width=1800,height=100,background='skyblue')
+c=tk.Canvas(root,width=1800,height=100,background='skyblue',highlightthickness=0)
 c.place(x=216,y=900)
 c.create_rectangle(0, 90, 2000, 180,fill='#532608')
 c.create_rectangle(0, 80, 2000, 90,fill='#2BDB38')
+
 c.create_rectangle(90, 85, 95, 60,fill='#532608')
 c.create_oval(80,65,105,30, fill="#2BDB38", )
 
@@ -154,6 +155,52 @@ c.create_oval(120,65,145,30, fill="#2BDB38", )
 
 c.create_rectangle(300, 85, 305, 60,fill='#532608')
 c.create_oval(290,65,315,30, fill="#2BDB38", )
+
+c.create_rectangle(1000, 85, 1005, 60,fill='#532608')
+c.create_oval(990,65,1015,30, fill="#2BDB38", )
+
+c.create_rectangle(1040, 85, 1045, 60,fill='#532608')
+c.create_oval(1030,65,1055,30, fill="#2BDB38", )
+
+c.create_rectangle(1500, 85, 1505, 60,fill='#532608')
+c.create_oval(1490,65,1515,30, fill="#2BDB38", )
+
+c.create_rectangle(500, 85, 560, 5,fill='#434D50')
+c.create_rectangle(505, 70, 520, 60,fill='#B6D0D8')
+c.create_rectangle(505, 50, 520, 40,fill='#B6D0D8')
+c.create_rectangle(505, 30, 520, 20,fill='#B6D0D8')
+c.create_rectangle(540, 30, 555, 20,fill='#B6D0D8')
+c.create_rectangle(540, 50, 555, 40,fill='#B6D0D8')
+c.create_rectangle(540, 70, 555, 60,fill='#B6D0D8')
+
+c.create_rectangle(650, 85, 710, 5,fill='#434D50')
+c.create_rectangle(655, 70, 670, 60,fill='#B6D0D8')
+c.create_rectangle(655, 50, 670, 40,fill='#B6D0D8')
+c.create_rectangle(655, 30, 670, 20,fill='#B6D0D8')
+c.create_rectangle(690, 30, 705, 20,fill='#B6D0D8')
+c.create_rectangle(690, 50, 705, 40,fill='#B6D0D8')
+c.create_rectangle(690, 70, 705, 60,fill='#B6D0D8')
+
+c.create_rectangle(1230, 85, 1280, 78,fill='#434D50')
+c.create_rectangle(1230, 78, 1280, 40,fill='#F2D3F4')
+c.create_polygon(1225, 40, 1255, 10, 1285, 40,fill='#71452C')
+c.create_rectangle(1240, 70, 1250, 55,fill='#B6D0D8')
+c.create_rectangle(1260, 70, 1270, 55,fill='#B6D0D8')
+
+#слонце
+c1=tk.Canvas(root,width=100,height=100,background='white',bg='skyblue',highlightthickness=0)
+c1.create_oval(50,80,105,30, fill="#F4CA16",outline='#F4CA16')
+c1.create_line(0,40,50,50,fill='#F4CA16',width=3)
+c1.create_line(0,75,100,60,fill='#F4CA16',width=3)
+c1.create_line(40,100,65,75,fill='#F4CA16',width=3)
+c1.create_line(80,100,85,80,fill='#F4CA16',width=3)
+c1.create_line(0,10,80,50,fill='#F4CA16',width=3)
+c1.create_line(50,5,80,50,fill='#F4CA16',width=3)
+
+c1.place(x=1800,y=400)
+
+
+
 
 
 
