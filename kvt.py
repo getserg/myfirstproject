@@ -3,8 +3,8 @@ from tkinter import ttk
 import tkinter as tk
 import pymysql
 
-
-def cursor_db():
+#подключение
+def cursor_db(*args):
     connection = pymysql.connect(
         host='127.0.0.1',
         user='root',
@@ -13,12 +13,11 @@ def cursor_db():
         charset='utf8mb4'
     )
     return connection
-
-
 connection = cursor_db()
 
 root = Tk()
 root.configure(bg='skyblue')
+
 #главная
 columns = ("адрес", "колкомнат", "площадь", "цена", "Фамилия", "Имя", "Отчество", "Номер", "start", "end")
 t = ttk.Treeview(columns=columns, show="headings")
@@ -45,7 +44,20 @@ t.column('Номер',width=100)
 t.column('start',width=100)
 t.column('end',width=100)
 
-#mystyle
+for i in t.get_children():
+    t.delete(i)
+
+with connection.cursor() as cursor:
+    cursor.execute("""select adres.id,адрес,колкомнат,площадь,цена,arenda.фамилия,arenda.Имя,arenda.Отчество,arenda.Номер,svazad.start,svazad.end 
+from adres
+join svazad on adres.id=svazad.Adres_id
+join arenda on arenda.id=svazad.Arenda_id""")
+#главная^^^
+
+    for element in cursor.fetchall():
+        t.insert('', END, iid=str(element[0]), values=element[1:])
+
+#стиль таблиц
 style = ttk.Style()
 style.theme_use("clam")
 
@@ -67,7 +79,7 @@ style.configure("Treeview.Heading",
 
 
 
-#мелоч
+#мелоч:
 #сумма
 columns1=('доход')
 t_sum=ttk.Treeview(columns=columns1,show="headings")
@@ -93,9 +105,9 @@ t_min=ttk.Treeview(columns=columns4,show="headings")
 t_min.place(x=1000,y=407)
 t_min.heading('мин',text='Минимальная цена сдачи')
 t_min.heading('адрес',text='Адрес')
-
-
 #мелоч^^^^^
+
+
 
 
 #удобства\запреты
@@ -103,8 +115,9 @@ lb=tk.Listbox(width=130,bg='skyblue')
 lb.place(x=215,y=233)
 lb1=tk.Listbox(width=130,bg='skyblue')
 lb1.place(x=1080,y=233)
+#листбоксы^^^
 
-#перемещение
+#перемещение минитаблиц
 drag_data = {"x": 0, "y": 0}
 def start_drag(event):
     event.widget.drag_x = event.x
@@ -135,11 +148,28 @@ t_min.bind("<Button-3>", start_drag)
 t_min.bind("<B3-Motion>", do_drag)
 #перемещение^^^^
 
-#frame
+#fram c добавлением
 frame1 = Frame(root, bg="skyblue",width=200,height=1000,relief=SOLID,borderwidth=1)
 frame1.pack(fill=BOTH,pady=10)
 l=tk.Label(frame1,text='Добавить адрес',width=30,background='white')
 l.place(x=0,y=0)
+#таблица адрес
+e=tk.Entry(frame1,width=20)
+e.insert(0, "введи адрес")
+e.place(x=0,y=25)
+e1=tk.Entry(frame1,width=20)
+e1.insert(0, "введи количество комнат")
+e1.place(x=0,y=50)
+e2=tk.Entry(frame1,width=20)
+e2.insert(0, "введи площадь")
+e2.place(x=0,y=75)
+e3=tk.Entry(frame1,width=20)
+e3.insert(0, "введи цену")
+e3.place(x=0,y=100)
+
+#таблица
+
+
 
 #смешные рисунки
 c=tk.Canvas(root,width=1800,height=100,background='skyblue',highlightthickness=0)
@@ -198,30 +228,11 @@ c1.create_line(0,10,80,50,fill='#F4CA16',width=3)
 c1.create_line(50,5,80,50,fill='#F4CA16',width=3)
 
 c1.place(x=1800,y=400)
+#рисунки^^^
 
 
-
-
-
-
-
-for i in t.get_children():
-    t.delete(i)
-
-with connection.cursor() as cursor:
-    cursor.execute("""select adres.id,адрес,колкомнат,площадь,цена,arenda.фамилия,arenda.Имя,arenda.Отчество,arenda.Номер,svazad.start,svazad.end 
-from adres
-join svazad on adres.id=svazad.Adres_id
-join arenda on arenda.id=svazad.Arenda_id""")
-
-
-    for element in cursor.fetchall():
-        t.insert('', END, iid=str(element[0]), values=element[1:])
-
+#данные в мини таблицах
 def meloch():
-    for i in t_sum.get_children():
-        t_sum.delete(i)
-
     with connection.cursor() as cursor:
         cursor.execute("""
         select sum(цена) as доход from adres
@@ -254,7 +265,10 @@ def meloch():
         for element in cursor.fetchall():
             t_min.insert('', END, iid=str(element[0]), values=element)
 meloch()
+#данные в мини таблицах
 
+
+#данные в листбоксах
 def on_select(event):
     lb.delete(0, END)
     lb1.delete(0, END)
@@ -285,10 +299,25 @@ def on_select(event):
             lb1.insert(END, f"запрет:{row[0]}")
 
 
+t.bind("<<TreeviewSelect>>", on_select)#чтобы при нажатии на адрес появились его заперты и удобства
+
+def g(*args):
+    global connection
+    val1 = e.get()
+    val2 = e1.get()
+    val3 = e2.get()
+    val4 = e3.get()
+    with connection.cursor() as cursor:
+        cursor.execute("insert into  adres (`адрес`,`колкомнат`,`площадь`,`цена`)"
+        "values(%s, %s, %s, %s)",
+        (val1,val2,val3,val4)
+        )
+
+    connection.commit()
+b=Button(text='добавить',command=g)
+b.place(x=2,y=135)
 
 
-
-t.bind("<<TreeviewSelect>>", on_select)
 
 def on_closing():
     try:
@@ -298,16 +327,6 @@ def on_closing():
     root.destroy()
 
 root.protocol("WM_DELETE_WINDOW", on_closing)
-
-
-
-
-
-
-
-
-
-
 
 
 
